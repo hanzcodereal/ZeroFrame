@@ -202,23 +202,6 @@ fun SettingsScreen(
                 )
             }
 
-            item(key = "settings_app_icon_header") {
-                PastelSectionHeader(title = stringResource(R.string.section_app_icon))
-            }
-
-            item(key = "settings_app_icon_card") {
-                AppIconSettingsCard(
-                    customAppIcon = customAppIcon,
-                    onLaunchIconPicker = {
-                        iconPickerLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
-                    },
-                    onPinCustomIconShortcut = onPinCustomIconShortcut,
-                    onResetCustomIcon = onResetCustomIcon
-                )
-            }
-
             item(key = "settings_floating_overlay_header") {
                 PastelSectionHeader(title = stringResource(R.string.section_floating_overlay))
             }
