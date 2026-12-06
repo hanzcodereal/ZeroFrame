@@ -380,20 +380,12 @@ internal fun AppUpdateSettingsCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_zeroframe_update_download),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+            Icon(
+                painter = painterResource(id = R.drawable.ic_zeroframe_update_arrow),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp)
+            )
             Text(
                 text = stringResource(R.string.update_current_version, currentAppVersion),
                 style = MaterialTheme.typography.titleSmall,
@@ -479,7 +471,7 @@ internal fun AboutDeveloperCard() {
                 ) {
                     Text(stringResource(R.string.about_telegram))
                 }
-                Button(
+                OutlinedButton(
                     onClick = { uriHandler.openUri("https://saweria.co/hanzreally") },
                     modifier = Modifier.weight(1f)
                 ) {
