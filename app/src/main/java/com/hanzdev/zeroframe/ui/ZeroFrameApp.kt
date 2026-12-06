@@ -197,12 +197,8 @@ fun ZeroFrameApp(viewModel: ZeroFrameViewModel) {
     val useNavigationRail = LocalConfiguration.current.screenWidthDp >= 600
 
     ZeroFrameTheme {
-        val topBorderBrush = remember(
-            MaterialTheme.colorScheme.primary,
-            MaterialTheme.colorScheme.secondary
-        ) {
-            SolidColor(MaterialTheme.colorScheme.primary.copy(alpha = 0.6f))
-        }
+        val topBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
+        val topBorderBrush = remember(topBorderColor) { SolidColor(topBorderColor) }
 
         Scaffold(
             modifier = Modifier.fillMaxSize(),
