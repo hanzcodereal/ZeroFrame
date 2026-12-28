@@ -15,6 +15,32 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Remove files left over from 1.0.0
+        run: |
+          rm -f \
+            app/src/main/java/com/hanzdev/zeroframe/system/AdbPairingBroadcastReceiver.kt \
+            app/src/main/java/com/hanzdev/zeroframe/system/AppUpdateManager.kt \
+            app/src/main/java/com/hanzdev/zeroframe/system/BoostAndFocusEngine.kt \
+            app/src/main/java/com/hanzdev/zeroframe/system/FloatingBoosterService.kt \
+            app/src/main/java/com/hanzdev/zeroframe/system/FloatingOverlayViews.kt \
+            app/src/main/java/com/hanzdev/zeroframe/system/InternalAdbEngine.kt \
+            app/src/main/java/com/hanzdev/zeroframe/system/OverlayMediaCaptureEngine.kt \
+            app/src/main/java/com/hanzdev/zeroframe/system/ScreenCapturePermissionActivity.kt \
+            app/src/main/java/com/hanzdev/zeroframe/system/SmartGameWatcherService.kt \
+            app/src/main/java/com/hanzdev/zeroframe/system/SystemTelemetryEngine.kt \
+            app/src/main/java/com/hanzdev/zeroframe/system/ThermalAlertNotifier.kt \
+            app/src/main/java/com/hanzdev/zeroframe/system/ZeroFrameTileService.kt \
+            app/src/main/java/com/hanzdev/zeroframe/ui/screens/AdditionalSettingsScreens.kt \
+            app/src/main/java/com/hanzdev/zeroframe/ui/screens/BatteryScreen.kt \
+            app/src/main/java/com/hanzdev/zeroframe/ui/screens/DashboardComponents.kt \
+            app/src/main/java/com/hanzdev/zeroframe/ui/screens/DashboardScreen.kt \
+            app/src/main/java/com/hanzdev/zeroframe/ui/screens/GamesDialogs.kt \
+            app/src/main/java/com/hanzdev/zeroframe/ui/screens/GamesScreen.kt \
+            app/src/main/java/com/hanzdev/zeroframe/ui/screens/RecorderScreen.kt \
+            app/src/main/java/com/hanzdev/zeroframe/ui/screens/SettingsComponents.kt \
+            app/src/main/java/com/hanzdev/zeroframe/ui/screens/SettingsScreen.kt \
+            app/src/main/res/drawable/ic_zeroframe_update_arrow.xml
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
