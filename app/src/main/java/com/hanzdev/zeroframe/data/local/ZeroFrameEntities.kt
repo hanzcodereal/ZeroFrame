@@ -25,7 +25,12 @@ data class GameProfileEntity(
     val totalPlaytimeMinutes: Int = 0,
     val lastSessionMinutes: Int = 0,
     val lastPlayedAt: Long = 0L,
-    val isPinned: Boolean = false
+    val isPinned: Boolean = false,
+    val lockPeakRefreshRate: Boolean = true,
+    val targetRefreshRateHz: Int = 0,
+    val enableAdbBoost: Boolean = true,
+    val adbForceStopBackground: Boolean = true,
+    val adbCompileSpeedProfile: Boolean = false
 )
 
 @Immutable
@@ -49,3 +54,4 @@ data class BoostSessionLogEntity(
     val temperatureAfterC: Float,
     val triggerSource: String
 )
+
