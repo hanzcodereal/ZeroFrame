@@ -36,14 +36,14 @@ val JetBrainsMonoFontFamily = AxgcTechFontFamily
 val ZeroFrameTypography = Typography(
     displaySmall = TextStyle(
         fontFamily = AxgcDisplayFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Bold,
         fontSize = 30.sp,
         lineHeight = 36.sp,
         letterSpacing = 1.2.sp
     ),
     headlineMedium = TextStyle(
         fontFamily = AxgcDisplayFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
         lineHeight = 28.sp,
         letterSpacing = 0.9.sp
@@ -57,14 +57,14 @@ val ZeroFrameTypography = Typography(
     ),
     titleLarge = TextStyle(
         fontFamily = AxgcFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.5.sp
     ),
     titleMedium = TextStyle(
         fontFamily = AxgcFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Bold,
         fontSize = 15.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.4.sp
@@ -99,7 +99,7 @@ val ZeroFrameTypography = Typography(
     ),
     labelLarge = TextStyle(
         fontFamily = AxgcTechFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Bold,
         fontSize = 13.sp,
         lineHeight = 17.sp,
         letterSpacing = 0.6.sp
@@ -122,7 +122,7 @@ val ZeroFrameTypography = Typography(
 
 val TelemetryNumberLarge = TextStyle(
     fontFamily = AxgcDisplayFontFamily,
-    fontWeight = FontWeight.SemiBold,
+    fontWeight = FontWeight.Bold,
     fontSize = 26.sp,
     lineHeight = 30.sp,
     letterSpacing = 0.8.sp,
@@ -131,7 +131,7 @@ val TelemetryNumberLarge = TextStyle(
 
 val TelemetryNumberMedium = TextStyle(
     fontFamily = AxgcTechFontFamily,
-    fontWeight = FontWeight.SemiBold,
+    fontWeight = FontWeight.Bold,
     fontSize = 18.sp,
     lineHeight = 22.sp,
     letterSpacing = 0.5.sp,
@@ -146,3 +146,4 @@ val TelemetryNumberSmall = TextStyle(
     letterSpacing = 0.4.sp,
     fontFeatureSettings = "tnum"
 )
+
