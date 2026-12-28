@@ -123,3 +123,4 @@ class ZeroFrameWidgetProvider : AppWidgetProvider() {
         }
     }
 }
+
