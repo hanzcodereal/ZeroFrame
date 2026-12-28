@@ -6,9 +6,9 @@ import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.util.LruCache
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,13 +39,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -53,7 +52,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -70,10 +68,10 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private val TacticalChipShape = CutCornerShape(topStart = 10.dp, topEnd = 2.dp, bottomEnd = 10.dp, bottomStart = 2.dp)
-private val TacticalIconShape = CutCornerShape(topStart = 10.dp, topEnd = 3.dp, bottomEnd = 10.dp, bottomStart = 3.dp)
-private val TacticalDotShape = CutCornerShape(2.dp)
-private val TacticalBarShape = CutCornerShape(topStart = 2.dp, bottomEnd = 2.dp)
+private val TacticalChipShape = RoundedCornerShape(10.dp)
+private val TacticalIconShape = RoundedCornerShape(12.dp)
+private val TacticalDotShape = RoundedCornerShape(3.dp)
+private val TacticalBarShape = RoundedCornerShape(2.dp)
 
 object AppIconBitmapCache {
     private val cache = LruCache<String, ImageBitmap>(160)
@@ -105,77 +103,23 @@ fun ZeroFrameMechaBackdrop(
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val secondaryColor = MaterialTheme.colorScheme.secondary
-    val gridLineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.26f)
-    val crossColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
-    val wingColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
 
     Spacer(
         modifier = modifier
-            .fillMaxSize()
-            .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+            .fillMaxWidth()
+            .height(210.dp)
             .drawWithCache {
-                val w = size.width
-                val h = size.height
-                val step = 46.dp.toPx()
-                val arm = 4.dp.toPx()
-
-                val gridPath = Path()
-                val crossPath = Path()
-
-                var x = step
-                var col = 1
-                while (x < w) {
-                    gridPath.moveTo(x, 0f)
-                    gridPath.lineTo(x, h)
-                    var y = step
-                    var row = 1
-                    while (y < h) {
-                        if (col == 1) {
-                            gridPath.moveTo(0f, y)
-                            gridPath.lineTo(w, y)
-                        }
-                        if (col % 3 == 0 && row % 3 == 0) {
-                            crossPath.moveTo(x - arm, y)
-                            crossPath.lineTo(x + arm, y)
-                            crossPath.moveTo(x, y - arm)
-                            crossPath.lineTo(x, y + arm)
-                        }
-                        y += step
-                        row++
-                    }
-                    x += step
-                    col++
-                }
-
-                val wingPath = Path()
-                val wingGap = 11.dp.toPx()
-                val wingSpan = 110.dp.toPx()
-                for (i in 0..2) {
-                    val offset = i * wingGap
-                    wingPath.moveTo(w - wingSpan + offset, 0f)
-                    wingPath.lineTo(w, wingSpan - offset)
-                }
-
-                val gridStroke = Stroke(width = 1f)
-                val crossStroke = Stroke(width = 1.5f)
-                val wingStroke = Stroke(width = 2.dp.toPx())
-
+                val headerBrush = Brush.verticalGradient(
+                    colors = listOf(
+                        primaryColor.copy(alpha = 0.09f),
+                        secondaryColor.copy(alpha = 0.03f),
+                        Color.Transparent
+                    ),
+                    startY = 0f,
+                    endY = size.height
+                )
                 onDrawBehind {
-                    drawPath(
-                        path = gridPath,
-                        color = gridLineColor,
-                        style = gridStroke
-                    )
-                    drawPath(
-                        path = crossPath,
-                        color = crossColor,
-                        style = crossStroke
-                    )
-                    drawPath(
-                        path = wingPath,
-                        color = wingColor,
-                        style = wingStroke
-                    )
+                    drawRect(brush = headerBrush)
                 }
             }
     )
@@ -193,16 +137,16 @@ fun ZeroFrameTacticalCard(
     content: @Composable BoxScope.() -> Unit
 ) {
     val shape = remember(chamferDp) {
-        CutCornerShape(
-            topStart = chamferDp,
-            topEnd = 3.dp,
-            bottomEnd = chamferDp,
-            bottomStart = 3.dp
-        )
+        RoundedCornerShape(chamferDp)
     }
-    val effectiveBorder = if (active) accentColor.copy(alpha = 0.85f) else borderColor.copy(alpha = 0.75f)
-    val bracketColor = if (active) accentColor else accentColor.copy(alpha = 0.65f)
-    val stripeColor = accentColor.copy(alpha = if (active) 0.35f else 0.18f)
+    val effectiveBorderColor = if (active) {
+        accentColor.copy(alpha = 0.72f)
+    } else {
+        borderColor.copy(alpha = 0.52f)
+    }
+    val borderStroke = remember(active, effectiveBorderColor) {
+        BorderStroke(if (active) 1.4.dp else 1.dp, effectiveBorderColor)
+    }
 
     val clickMod = if (onClick != null) {
         Modifier.clickable(onClick = onClick)
@@ -210,90 +154,29 @@ fun ZeroFrameTacticalCard(
         Modifier
     }
 
+    val railMod = if (active) {
+        Modifier.drawBehind {
+            val inset = chamferDp.toPx()
+            val railX = 2.dp.toPx()
+            drawLine(
+                color = accentColor,
+                start = Offset(railX, inset),
+                end = Offset(railX, (size.height - inset).coerceAtLeast(inset + 4f)),
+                strokeWidth = 3.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+        }
+    } else {
+        Modifier
+    }
+
     Surface(
         shape = shape,
         color = containerColor,
+        border = borderStroke,
         modifier = modifier
             .then(clickMod)
-            .drawWithCache {
-                val w = size.width
-                val h = size.height
-                val cut = chamferDp.toPx()
-                val microCut = 3.dp.toPx()
-
-                val borderPath = Path().apply {
-                    moveTo(cut, 0f)
-                    lineTo(w - microCut, 0f)
-                    lineTo(w, microCut)
-                    lineTo(w, h - cut)
-                    lineTo(w - cut, h)
-                    lineTo(microCut, h)
-                    lineTo(0f, h - microCut)
-                    lineTo(0f, cut)
-                    close()
-                }
-
-                val bracketArm = 14.dp.toPx()
-                val bracketPath = Path().apply {
-                    moveTo(0f, cut + bracketArm)
-                    lineTo(0f, cut)
-                    lineTo(cut, 0f)
-                    lineTo(cut + bracketArm, 0f)
-
-                    moveTo(w, h - cut - bracketArm)
-                    lineTo(w, h - cut)
-                    lineTo(w - cut, h)
-                    lineTo(w - cut - bracketArm, h)
-                }
-
-                val stripeStep = 7.dp.toPx()
-                val stripeTop = 5.dp.toPx()
-                val stripeBottom = 13.dp.toPx()
-                val stripeBaseX = w - 28.dp.toPx()
-                val stripePath = Path().apply {
-                    for (i in 0..2) {
-                        val sx = stripeBaseX + i * stripeStep
-                        moveTo(sx, stripeTop)
-                        lineTo(sx - stripeStep, stripeBottom)
-                    }
-                }
-
-                val borderStroke = Stroke(width = 1.3.dp.toPx())
-                val bracketStroke = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Square)
-                val stripeStroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-                val railX = 2.dp.toPx()
-                val railStart = Offset(railX, cut + 6.dp.toPx())
-                val railEnd = Offset(railX, (h - 10.dp.toPx()).coerceAtLeast(cut + 7.dp.toPx()))
-                val railWidth = 3.2.dp.toPx()
-
-                onDrawWithContent {
-                    drawContent()
-                    drawPath(
-                        path = borderPath,
-                        color = effectiveBorder,
-                        style = borderStroke
-                    )
-                    drawPath(
-                        path = bracketPath,
-                        color = bracketColor,
-                        style = bracketStroke
-                    )
-                    drawPath(
-                        path = stripePath,
-                        color = stripeColor,
-                        style = stripeStroke
-                    )
-                    if (active) {
-                        drawLine(
-                            color = accentColor,
-                            start = railStart,
-                            end = railEnd,
-                            strokeWidth = railWidth,
-                            cap = StrokeCap.Round
-                        )
-                    }
-                }
-            }
+            .then(railMod)
     ) {
         Box(content = content)
     }
@@ -309,15 +192,7 @@ fun PastelArcGauge(
     accentColor: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh
 ) {
-    val quantizedTarget = ((progress.coerceIn(0f, 1f) * 200f).roundToInt()) / 200f
-    val animatedProgress by animateFloatAsState(
-        targetValue = quantizedTarget,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "arc_gauge_progress"
-    )
+    val animatedProgress = ((progress.coerceIn(0f, 1f) * 100f).roundToInt()) / 100f
 
     val secondaryColor = MaterialTheme.colorScheme.secondary
     val outlineColor = MaterialTheme.colorScheme.outline
@@ -359,7 +234,7 @@ fun PastelArcGauge(
                     val arcSize = Size(this.size.width - inset * 2, this.size.height - inset * 2)
                     val topLeft = Offset(inset, inset)
                     val arcStroke = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
-                    val arcBrush = SolidColor(accentColor)
+                    val arcBrush = Brush.sweepGradient(colors = listOf(secondaryColor, accentColor, accentColor))
                     val innerRadius = (arcSize.minDimension / 2f) - strokeWidth * 0.85f
                     val innerDashStroke = Stroke(
                         width = 1.dp.toPx(),
@@ -418,7 +293,7 @@ fun PastelArcGauge(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = label,
+                text = "[ ${label.uppercase()} ]",
                 style = MaterialTheme.typography.labelSmall,
                 color = accentColor,
                 fontWeight = FontWeight.Bold
@@ -439,7 +314,7 @@ fun PastelSparklineChart(
     val ramFill = remember { Path() }
     val tempPath = remember { Path() }
     val fillBrush = remember(ramColor) {
-        SolidColor(ramColor.copy(alpha = 0.14f))
+        Brush.verticalGradient(colors = listOf(ramColor.copy(alpha = 0.28f), Color.Transparent))
     }
     val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(6f, 6f), 0f) }
     val lineStroke = remember { Stroke(width = 4.5f, cap = StrokeCap.Square, join = StrokeJoin.Miter) }
@@ -554,29 +429,27 @@ fun ThermalStatusChip(
         )
     }
 
-    Surface(
-        modifier = modifier.border(1.2.dp, fg.copy(alpha = 0.65f), TacticalChipShape),
-        color = bg.copy(alpha = 0.85f),
-        shape = TacticalChipShape
+    Row(
+        modifier = modifier
+            .clip(TacticalChipShape)
+            .background(bg.copy(alpha = 0.85f))
+            .border(1.2.dp, fg.copy(alpha = 0.65f), TacticalChipShape)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp)
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(7.dp)
-                    .clip(TacticalDotShape)
-                    .background(fg)
-            )
-            Text(
-                text = "${stringResource(labelRes)} · ${String.format("%.1f°C", tempCelsius)}",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        Box(
+            modifier = Modifier
+                .size(7.dp)
+                .clip(TacticalDotShape)
+                .background(fg)
+        )
+        Text(
+            text = "${stringResource(labelRes).uppercase()} // ${String.format("%.1f°C", tempCelsius)}",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
@@ -592,8 +465,9 @@ fun AppIconThumbnail(
         mutableStateOf(AppIconBitmapCache.get(packageName))
     }
 
-    LaunchedEffect(packageName) {
-        if (bitmap == null) {
+    val activeBitmap = bitmap
+    if (activeBitmap == null) {
+        LaunchedEffect(packageName) {
             val loaded = withContext(Dispatchers.IO) {
                 runCatching {
                     val drawable = context.packageManager.getApplicationIcon(packageName)
@@ -607,7 +481,6 @@ fun AppIconThumbnail(
         }
     }
 
-    val activeBitmap = bitmap
     if (activeBitmap != null) {
         Image(
             bitmap = activeBitmap,
@@ -671,45 +544,22 @@ fun PastelSectionHeader(
                 .background(primary)
         )
         Text(
-            text = title,
+            text = title.uppercase(),
             style = MaterialTheme.typography.titleSmall.copy(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.1.sp
             ),
             color = MaterialTheme.colorScheme.onBackground
         )
-        Spacer(
+        Box(
             modifier = Modifier
                 .weight(1f)
-                .height(10.dp)
-                .drawWithCache {
-                    val midY = size.height / 2f
-                    val lineStart = Offset(4f, midY)
-                    val lineEnd = Offset((size.width - 8f).coerceAtLeast(4f), midY)
-                    val dotCenter = Offset((size.width - 6f).coerceAtLeast(4f), midY)
-                    val dotRadius = 2.5.dp.toPx()
-                    val strokeW = 1.dp.toPx()
-                    val dotColor = primary.copy(alpha = 0.7f)
-
-                    onDrawBehind {
-                        if (size.width > 16f) {
-                            drawLine(
-                                color = outline,
-                                start = lineStart,
-                                end = lineEnd,
-                                strokeWidth = strokeW
-                            )
-                            drawCircle(
-                                color = dotColor,
-                                radius = dotRadius,
-                                center = dotCenter
-                            )
-                        }
-                    }
-                }
+                .height(1.dp)
+                .background(outline)
         )
         if (trailing != null) {
             trailing()
         }
     }
 }
+
