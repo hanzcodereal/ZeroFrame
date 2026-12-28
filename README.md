@@ -17,7 +17,7 @@ Aplikasi Android untuk memantau dan mengoptimasi perangkat saat bermain game, di
 
 1. Push kode ke repo GitHub. Nama repo bawaan: `hanzcodereal/ZeroFrame`.
 2. Buka tab **Actions**, pilih **Build Zero Frame APK**, lalu klik **Run workflow**. Workflow ini hanya jalan manual.
-3. Hasil build (`ZeroFrame-1.0.0.apk`) dipublish di **Releases** dengan tag `v1.0.0`.
+3. Hasil build (`ZeroFrame-2.0.0.apk`) dipublish di **Releases** dengan tag `v2.0.0`.
 
 Saat dijalankan di GitHub Actions, nama repo diambil otomatis dari `GITHUB_REPOSITORY`, sehingga cek update selalu mengarah ke repo tempat build dijalankan. Repo juga bisa diganti dari pengaturan Update di dalam aplikasi.
 
