@@ -51,6 +51,7 @@ class UserPreferencesRepository(private val context: Context) {
         val RECORDER_FPS = stringPreferencesKey("recorder_fps")
         val RECORDER_BITRATE = stringPreferencesKey("recorder_bitrate")
         val RECORDER_MIC_GAIN = intPreferencesKey("recorder_mic_gain_percent")
+        val RECORDER_COUNTDOWN_SECONDS = intPreferencesKey("recorder_countdown_seconds")
         val ADB_ENGINE_ENABLED = booleanPreferencesKey("adb_engine_enabled")
         val ADB_FORCE_STOP_BG = booleanPreferencesKey("adb_force_stop_bg")
         val ADB_GAME_MODE_PERF = booleanPreferencesKey("adb_game_mode_perf")
@@ -97,13 +98,14 @@ class UserPreferencesRepository(private val context: Context) {
             recorderBitrate = prefs[Keys.RECORDER_BITRATE]?.let { runCatching { RecorderBitrate.valueOf(it) }.getOrNull() }
                 ?: RecorderBitrate.BITRATE_8M,
             recorderMicGainPercent = (prefs[Keys.RECORDER_MIC_GAIN] ?: 100).coerceIn(50, 150),
+            recorderCountdownSeconds = (prefs[Keys.RECORDER_COUNTDOWN_SECONDS] ?: 3).coerceIn(0, 10),
             adbEngineEnabled = prefs[Keys.ADB_ENGINE_ENABLED] ?: true,
             adbForceStopBackground = prefs[Keys.ADB_FORCE_STOP_BG] ?: true,
             adbGameModePerformance = prefs[Keys.ADB_GAME_MODE_PERF] ?: true,
             adbTrimSystemCache = prefs[Keys.ADB_TRIM_SYSTEM_CACHE] ?: true,
             adbCompileSpeedProfile = prefs[Keys.ADB_COMPILE_SPEED_PROFILE] ?: false,
             adbPaired = prefs[Keys.ADB_PAIRED] ?: false,
-            adbLastConnectPort = (prefs[Keys.ADB_LAST_CONNECT_PORT] ?: 5555).coerceIn(1024, 65535),
+            adbLastConnectPort = (prefs[Keys.ADB_LAST_CONNECT_PORT] ?: 0).coerceIn(0, 65535),
             adbLastPairingPort = (prefs[Keys.ADB_LAST_PAIRING_PORT] ?: 0).coerceIn(0, 65535),
             nativePeakRefreshRateLock = prefs[Keys.NATIVE_PEAK_REFRESH_LOCK] ?: true,
             nativeWifiLowLatencyLock = prefs[Keys.NATIVE_WIFI_LOW_LATENCY] ?: true,
@@ -191,6 +193,12 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun setRecorderCountdownSeconds(seconds: Int) {
+        context.zeroFrameDataStore.edit {
+            it[Keys.RECORDER_COUNTDOWN_SECONDS] = seconds.coerceIn(0, 10)
+        }
+    }
+
     suspend fun setAdbEngineEnabled(enabled: Boolean) {
         context.zeroFrameDataStore.edit { it[Keys.ADB_ENGINE_ENABLED] = enabled }
     }
@@ -217,7 +225,7 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun setAdbLastConnectPort(port: Int) {
         context.zeroFrameDataStore.edit {
-            it[Keys.ADB_LAST_CONNECT_PORT] = port.coerceIn(1024, 65535)
+            it[Keys.ADB_LAST_CONNECT_PORT] = port.coerceIn(0, 65535)
         }
     }
 
