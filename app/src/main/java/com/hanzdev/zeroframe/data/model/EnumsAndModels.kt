@@ -89,14 +89,18 @@ enum class RecorderResolution(val maxLongEdge: Int, val labelShort: String) {
 
 enum class RecorderFps(val fps: Int) {
     FPS_30(30),
-    FPS_60(60)
+    FPS_60(60),
+    FPS_90(90),
+    FPS_120(120)
 }
 
 enum class RecorderBitrate(val bps: Int, val mbpsLabel: String) {
     BITRATE_4M(4_000_000, "4 Mbps"),
     BITRATE_8M(8_000_000, "8 Mbps"),
     BITRATE_12M(12_000_000, "12 Mbps"),
-    BITRATE_16M(16_000_000, "16 Mbps")
+    BITRATE_16M(16_000_000, "16 Mbps"),
+    BITRATE_24M(24_000_000, "24 Mbps"),
+    BITRATE_32M(32_000_000, "32 Mbps")
 }
 
 @Immutable
@@ -146,10 +150,13 @@ data class AdbEngineRuntimeState(
     val detectedPairingPort: Int = 0,
     val detectedConnectPort: Int = 0,
     val activePort: Int = 0,
+    val detectedHost: String = "",
     val isWirelessDebuggingEnabled: Boolean = false,
     val lastExecutionSummary: String = "",
     val lastExecutionTimestampMs: Long = 0L,
-    val statusDetail: String = ""
+    val statusDetail: String = "",
+    val lastPingLatencyMs: Long = 0L,
+    val isTestingConnection: Boolean = false
 )
 
 @Immutable
@@ -172,13 +179,14 @@ data class UserPreferences(
     val recorderFps: RecorderFps = RecorderFps.FPS_60,
     val recorderBitrate: RecorderBitrate = RecorderBitrate.BITRATE_8M,
     val recorderMicGainPercent: Int = 100,
+    val recorderCountdownSeconds: Int = 3,
     val adbEngineEnabled: Boolean = true,
     val adbForceStopBackground: Boolean = true,
     val adbGameModePerformance: Boolean = true,
     val adbTrimSystemCache: Boolean = true,
     val adbCompileSpeedProfile: Boolean = false,
     val adbPaired: Boolean = false,
-    val adbLastConnectPort: Int = 5555,
+    val adbLastConnectPort: Int = 0,
     val adbLastPairingPort: Int = 0,
     val nativePeakRefreshRateLock: Boolean = true,
     val nativeWifiLowLatencyLock: Boolean = true,
@@ -266,5 +274,32 @@ data class AppUpdateInfo(
     val publishedAt: String = "",
     val minVersion: String = "",
     val forceUpdate: Boolean = false
+)
+
+@Immutable
+data class RemoteAppConfig(
+    val latestVersion: String,
+    val minVersion: String,
+    val forceUpdate: Boolean,
+    val downloadUrl: String
+)
+
+@Immutable
+data class RemoteNotice(
+    val id: String,
+    val type: String,
+    val title: String,
+    val message: String,
+    val actionLabel: String? = null,
+    val actionUrl: String? = null,
+    val notify: Boolean = false,
+    val expiresAt: String? = null,
+    val createdAt: String? = null
+)
+
+@Immutable
+data class RemoteFeedResponse(
+    val app: RemoteAppConfig,
+    val notices: List<RemoteNotice> = emptyList()
 )
 
